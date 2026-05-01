@@ -67,14 +67,38 @@ export default function Home() {
       });
 
       if (!response.ok) {
-        throw new Error('Analysis failed');
+        const contentType = response.headers.get('content-type') || '';
+        let serverMessage = '';
+        if (contentType.includes('application/json')) {
+          try {
+            const errorData = await response.json();
+            serverMessage =
+              errorData?.error ||
+              errorData?.message ||
+              (typeof errorData === 'string' ? errorData : '');
+          } catch {
+            serverMessage = '';
+          }
+        } else {
+          try {
+            serverMessage = (await response.text()).trim();
+          } catch {
+            serverMessage = '';
+          }
+        }
+
+        const message = serverMessage
+          ? `分析失败（HTTP ${response.status}）：${serverMessage}`
+          : `分析失败（HTTP ${response.status}）`;
+        throw new Error(message);
       }
 
       const data = await response.json();
       setResult(data.result);
     } catch (error) {
       console.error('Error analyzing:', error);
-      alert('分析过程中出现错误，请重试');
+      const message = error instanceof Error ? error.message : '分析过程中出现错误，请重试';
+      alert(message);
     } finally {
       setLoading(false);
     }
@@ -132,8 +156,8 @@ export default function Home() {
                 <Sparkles className="w-5 h-5 text-yellow-500 mr-2" />
                 深度分析报告
               </h2>
-              <div className="prose prose-pink max-w-none text-gray-700">
-                <ReactMarkdown>{result}</ReactMarkdown>
+              <div className="whitespace-pre-wrap leading-relaxed text-gray-700">
+                {result}
               </div>
             </div>
           )}

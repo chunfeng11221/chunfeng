@@ -3,6 +3,8 @@ import OpenAI from 'openai';
 
 export async function POST(request: Request) {
   const apiKey = process.env.ARK_API_KEY;
+  const modelId = process.env.ARK_MODEL_ID;
+  const baseURL = process.env.ARK_BASE_URL || 'https://ark.cn-beijing.volces.com/api/v3';
   
   if (!apiKey) {
     return NextResponse.json(
@@ -11,11 +13,18 @@ export async function POST(request: Request) {
     );
   }
 
+  if (!modelId) {
+    return NextResponse.json(
+      { error: 'API Configuration Error: ARK_MODEL_ID is missing (it should look like ep-xxxx)' },
+      { status: 500 }
+    );
+  }
+
   // Initialize OpenAI client compatible with Volcengine Ark
   // We initialize it here to avoid build-time errors when env vars are missing
   const client = new OpenAI({
     apiKey: apiKey,
-    baseURL: 'https://ark.cn-beijing.volces.com/api/v3',
+    baseURL,
   });
 
   try {
@@ -91,7 +100,7 @@ export async function POST(request: Request) {
 - 每一个结论必须基于观察到的细节（例如：“头像使用了这种风格的插画，结合签名中的这句话，暗示了...”）。`;
 
     const completion = await client.chat.completions.create({
-      model: process.env.ARK_MODEL_ID || 'doubao-seed-1.6-thinking', 
+      model: modelId,
       messages: [
         {
           role: 'system',
@@ -112,10 +121,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ result });
   } catch (error: any) {
     console.error('Error in analysis API:', error);
-    // Return detailed error message for debugging
+    const status = typeof error?.status === 'number' ? error.status : 500;
+    const message =
+      error?.error?.message ||
+      error?.message ||
+      'Internal server error during analysis';
+
     return NextResponse.json(
-      { error: error.message || 'Internal server error during analysis', details: error.response?.data || error },
-      { status: 500 }
+      {
+        error: message,
+        code: error?.code,
+        requestId: error?.requestID,
+      },
+      { status }
     );
   }
 }

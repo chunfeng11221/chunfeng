@@ -9,7 +9,7 @@ interface ImageUploadProps {
   minImages?: number;
 }
 
-export function ImageUpload({ onImagesChange, minImages = 5 }: ImageUploadProps) {
+export function ImageUpload({ onImagesChange, minImages = 1 }: ImageUploadProps) {
   const [images, setImages] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);

@@ -49,7 +49,7 @@ export default function Home() {
   };
 
   const handleAnalyze = async () => {
-    if (images.length < 5) return;
+    if (images.length < 1) return;
     
     setLoading(true);
     setResult(null);
@@ -82,53 +82,62 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-gradient-to-b from-pink-50 to-white">
-      <div className="max-w-md mx-auto px-4 py-8 sm:py-12">
+      <div className={cn(
+        "mx-auto px-4 py-8 sm:py-12 transition-all duration-700 ease-in-out",
+        result ? "max-w-6xl" : "max-w-md"
+      )}>
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center p-3 bg-pink-100 rounded-full mb-4">
             <Heart className="w-8 h-8 text-pink-500 fill-current" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">朋友圈恋爱军师</h1>
-          <p className="text-gray-600">上传 5 张以上 TA 的朋友圈截图，AI 帮你深度分析，定制追求攻略。</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">朋友圈分析师</h1>
+          <p className="text-gray-600">上传 1 张以上 TA 的朋友圈截图，AI 帮你深度分析。</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl p-6 mb-8">
-          <ImageUpload onImagesChange={setImages} minImages={5} />
-          
-          <button
-            onClick={handleAnalyze}
-            disabled={images.length < 5 || loading}
-            className={cn(
-              "w-full mt-6 py-3 px-4 rounded-xl font-semibold flex items-center justify-center transition-all",
-              images.length >= 5 && !loading
-                ? "bg-pink-500 text-white hover:bg-pink-600 shadow-lg shadow-pink-200"
-                : "bg-gray-100 text-gray-400 cursor-not-allowed"
-            )}
-          >
-            {loading ? (
-              <>
-                <Sparkles className="w-5 h-5 mr-2 animate-spin" />
-                正在深度思考中...
-              </>
-            ) : (
-              <>
-                生成追求攻略
-                <ArrowRight className="w-5 h-5 ml-2" />
-              </>
-            )}
-          </button>
-        </div>
-
-        {result && (
-          <div className="bg-white rounded-2xl shadow-xl p-6 animate-fade-in">
-            <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
-              <Sparkles className="w-5 h-5 text-yellow-500 mr-2" />
-              分析报告
-            </h2>
-            <div className="prose prose-pink max-w-none text-gray-700 whitespace-pre-wrap">
-              {result}
-            </div>
+        <div className="flex flex-col md:flex-row gap-8 items-start">
+          <div className={cn(
+            "bg-white rounded-2xl shadow-xl p-6 transition-all duration-700",
+            result ? "w-full md:w-1/3" : "w-full"
+          )}>
+            <ImageUpload onImagesChange={setImages} minImages={1} />
+            
+            <button
+              onClick={handleAnalyze}
+              disabled={images.length < 1 || loading}
+              className={cn(
+                "w-full mt-6 py-3 px-4 rounded-xl font-semibold flex items-center justify-center transition-all",
+                images.length >= 1 && !loading
+                  ? "bg-pink-500 text-white hover:bg-pink-600 shadow-lg shadow-pink-200"
+                  : "bg-gray-100 text-gray-400 cursor-not-allowed"
+              )}
+            >
+              {loading ? (
+                <>
+                  <Sparkles className="w-5 h-5 mr-2 animate-spin" />
+                  正在深度思考中...
+                </>
+              ) : (
+                <>
+                  生成追求攻略
+                  <ArrowRight className="w-5 h-5 ml-2" />
+                </>
+              )}
+            </button>
           </div>
-        )}
+
+          {/* Result Section - Slides in from right */}
+          {result && (
+            <div className="w-full md:w-2/3 bg-white rounded-2xl shadow-xl p-6 animate-fade-in-right">
+              <h2 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <Sparkles className="w-5 h-5 text-yellow-500 mr-2" />
+                深度分析报告
+              </h2>
+              <div className="prose prose-pink max-w-none text-gray-700">
+                <ReactMarkdown>{result}</ReactMarkdown>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     </main>
   );
